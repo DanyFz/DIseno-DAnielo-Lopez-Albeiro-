@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Listado de Números — Sistema de Lotería{% endblock %}
+{% block nav_gestionar %}active{% endblock %}
+
+{% block content %}
+<div style="max-width: 750px; margin: 0 auto;">
+    <div class="card">
+
+        <!-- Encabezado -->
+        <div class="card-header">
+            <h1>📋 Listado de Números de Lotería</h1>
+            <p>Consulta todos los registros. Puedes editar o eliminar cualquier entrada.</p>
+        </div>
+
+        {% if registros %}
+        <!-- Tabla de registros -->
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--color-border); text-align: left;">
+                        <th style="padding: 12px 16px; color: var(--color-text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Número</th>
+                        <th style="padding: 12px 16px; color: var(--color-text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Fecha Sorteo</th>
+                        <th style="padding: 12px 16px; color: var(--color-text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Registrado por</th>
+                        <th style="padding: 12px 16px; color: var(--color-text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Creado</th>
+                        <th style="padding: 12px 16px; color: var(--color-text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in registros %}
+                    <tr style="border-bottom: 1px solid var(--color-border); transition: background 0.2s;"
+                        onmouseenter="this.style.background='var(--color-surface-2)'"
+                        onmouseleave="this.style.background='transparent'">
+                        <td style="padding: 14px 16px; font-weight: 600; font-size: 1rem;">
+                            🎟️ {{ reg.numero }}
+                        </td>
+                        <td style="padding: 14px 16px;">
+                            {{ reg.fecha }}
+                        </td>
+                        <td style="padding: 14px 16px; color: var(--color-text-muted);">
+                            {{ reg.creado_por|default:"—" }}
+                        </td>
+                        <td style="padding: 14px 16px; color: var(--color-text-muted); font-size: 0.82rem;">
+                            {{ reg.creado_en|date:"d/m/Y H:i" }}
+                        </td>
+                        <td style="padding: 14px 16px;">
+                            <div style="display: flex; gap: 6px;">
+                                <a href="{% url 'loteria:actualizar' reg.pk %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem;">
+                                    ✏️ Editar
+                                </a>
+                                <a href="{% url 'loteria:borrar' reg.pk %}" class="btn" style="padding: 6px 12px; font-size: 0.82rem; background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid rgba(239,68,68,0.25);"
+                                   onmouseenter="this.style.background='var(--color-danger)'; this.style.color='#fff'"
+                                   onmouseleave="this.style.background='var(--color-danger-bg)'; this.style.color='var(--color-danger)'">
+                                    🗑️ Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--color-text-muted); font-size: 0.85rem;">
+                {{ registros|length }} registro{{ registros|length|pluralize:"s" }} encontrado{{ registros|length|pluralize:"s" }}
+            </span>
+            <a href="{% url 'loteria:registrar' %}" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.85rem;">
+                📝 Registrar nuevo
+            </a>
+        </div>
+
+        {% else %}
+        <!-- Estado vacío -->
+        <div style="text-align: center; padding: 3rem 1rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+            <h2 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;">No hay registros</h2>
+            <p style="color: var(--color-text-muted); margin-bottom: 1.5rem;">
+                Aún no se han registrado números de lotería en el sistema.
+            </p>
+            <a href="{% url 'loteria:registrar' %}" class="btn btn-primary">
+                📝 Registrar primer número
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

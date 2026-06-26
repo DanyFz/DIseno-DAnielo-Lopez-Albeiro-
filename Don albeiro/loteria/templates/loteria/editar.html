@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Número {{ registro.numero }} — Sistema de Lotería{% endblock %}
+{% block nav_gestionar %}active{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 0 auto;">
+    <div class="card">
+
+        <!-- Encabezado de la tarjeta -->
+        <div class="card-header">
+            <h1>✏️ Editar Número de Lotería</h1>
+            <p>Modifique los campos necesarios y guarde los cambios.</p>
+        </div>
+
+        <!-- Info del registro actual -->
+        <div style="background: var(--color-surface-2); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--color-text-muted);">
+            <strong style="color: var(--color-text);">Registro #{{ registro.pk }}</strong>
+            — Creado el {{ registro.creado_en|date:"d/m/Y H:i" }}
+            {% if registro.modificado_en %}
+            · Última modificación: {{ registro.modificado_en|date:"d/m/Y H:i" }}
+            {% endif %}
+        </div>
+
+        <!-- Errores generales del formulario (duplicados FA-2) -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 1.25rem;">
+            {% for error in form.non_field_errors %}
+            <span>{{ error }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Formulario de edición con datos precargados -->
+        <form method="post" action="" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                <p class="form-help">{{ field.help_text }}</p>
+                {% endif %}
+
+                {% if field.errors %}
+                <ul class="errorlist">
+                    {% for error in field.errors %}
+                    <li>⚠ {{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="margin-top: 1.5rem; display: flex; gap: 12px;">
+                <button type="submit" class="btn btn-primary">
+                    💾 Guardar Cambios
+                </button>
+                <a href="{% url 'loteria:listado' %}" class="btn btn-outline">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

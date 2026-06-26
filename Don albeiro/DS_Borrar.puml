@@ -1,0 +1,81 @@
+@startuml Secuencia_Borrar_Numero_Loteria
+
+title Diagrama de Secuencia — CU-LOT-003: Borrar Número de Lotería
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+  BackgroundColor #E6F1FB
+  BorderColor #185FA5
+  FontColor #042C53
+}
+skinparam actor {
+  BackgroundColor #EEEDFE
+  BorderColor #3C3489
+  FontColor #26215C
+}
+
+actor       "Administrador"           as Admin
+participant "UI Confirmación\nBorrar" as UI
+participant "LoteriaController"       as Ctrl
+participant "LoteriaRepository"       as Repo
+database    "Base de Datos"           as DB
+
+== Flujo básico: Eliminación exitosa ==
+
+Admin  -> UI   : selecciona "Eliminar" en el listado
+UI     -> Ctrl : GET /loteria/{id}/borrar
+Ctrl   -> Repo : buscarPorId(id)
+
+activate Repo
+Repo   -> DB   : SELECT * FROM loteria WHERE id=?
+DB     --> Repo : resultado consulta
+
+alt FA-2: Registro no encontrado
+    Repo --> Ctrl : null / not found
+    deactivate Repo
+    Ctrl -> UI   : mostrarErrorRegistroNoExiste()
+    UI   --> Admin : "El registro no existe" + redirige al listado
+else Registro encontrado
+    Repo --> Ctrl : {id, numero, fecha}
+    deactivate Repo
+    Ctrl -> UI   : renderPantallaConfirmacion(numero, fecha)
+    UI   --> Admin : despliega pantalla de confirmación con datos del registro
+
+    alt FA-1: Administrador cancela
+        Admin -> UI   : selecciona "Cancelar"
+        UI    -> Ctrl : GET /loteria/ (cancelar)
+        Ctrl  -> UI   : redirigirAlListado()
+        UI    --> Admin : regresa al listado sin cambios
+    else Administrador confirma eliminación
+        Admin  -> UI   : selecciona "Sí, eliminar"
+        UI     -> Ctrl : POST /loteria/{id}/borrar
+
+        activate Ctrl
+        Ctrl   -> Repo : eliminar(id)
+
+        activate Repo
+        Repo   -> DB   : DELETE FROM loteria WHERE id=?
+        DB     --> Repo : filas afectadas
+
+        alt FA-3: Error de eliminación
+            Repo --> Ctrl : excepcion de base de datos
+            deactivate Repo
+            Ctrl -> UI   : mostrarErrorSistema()
+            UI   --> Admin : "Error al eliminar. Intente nuevamente."
+        else Eliminación exitosa
+            Repo --> Ctrl : operacion exitosa
+            deactivate Repo
+            Ctrl -> UI   : redirigir / mostrarConfirmacion()
+            UI   --> Admin : "Número eliminado exitosamente"
+        end
+
+        deactivate Ctrl
+    end
+end
+
+@enduml

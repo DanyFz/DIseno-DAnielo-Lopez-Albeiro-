@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Confirmar Eliminación — Sistema de Lotería{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 0 auto;">
+    <div class="card">
+
+        <!-- Encabezado -->
+        <div class="card-header">
+            <h1>🗑️ Confirmar Eliminación</h1>
+            <p>Estás a punto de eliminar permanentemente el siguiente registro.</p>
+        </div>
+
+        <!-- Datos del registro a eliminar -->
+        <div style="background: var(--color-danger-bg); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+                <span style="font-size: 2.5rem;">🎟️</span>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--color-text);">
+                        {{ registro.numero }}
+                    </div>
+                    <div style="color: var(--color-text-muted); font-size: 0.9rem;">
+                        Número de Lotería
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.85rem;">
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Fecha del Sorteo</div>
+                    <div style="font-weight: 500;">{{ registro.fecha }}</div>
+                </div>
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Registrado por</div>
+                    <div style="font-weight: 500;">{{ registro.creado_por|default:"—" }}</div>
+                </div>
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Fecha de Creación</div>
+                    <div style="font-weight: 500;">{{ registro.creado_en|date:"d/m/Y H:i" }}</div>
+                </div>
+                {% if registro.modificado_en %}
+                <div>
+                    <div style="color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Última Modificación</div>
+                    <div style="font-weight: 500;">{{ registro.modificado_en|date:"d/m/Y H:i" }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Advertencia -->
+        <div class="alert alert-warning" style="margin-bottom: 1.5rem;">
+            <span>⚠️ Esta acción es permanente y no se puede deshacer.</span>
+        </div>
+
+        <!-- Botones de acción -->
+        <div style="display: flex; gap: 12px;">
+            <!-- POST → Confirmar eliminación -->
+            <form method="post" action="">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background: var(--color-danger); color: #fff; padding: 12px 24px;"
+                        onmouseenter="this.style.background='#dc2626'; this.style.transform='translateY(-1px)'"
+                        onmouseleave="this.style.background='var(--color-danger)'; this.style.transform='translateY(0)'">
+                    🗑️ Sí, eliminar
+                </button>
+            </form>
+
+            <!-- FA-1: Cancelar → redirige al listado sin cambios -->
+            <a href="{% url 'loteria:listado' %}" class="btn btn-outline">
+                Cancelar
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

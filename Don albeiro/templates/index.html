@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio — Sistema de Lotería{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 3rem 0;">
+
+    <!-- Hero -->
+    <div style="margin-bottom: 3rem;">
+        <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">🎰</span>
+        <h1 style="font-size: 2.2rem; font-weight: 700; margin-bottom: 0.75rem;">
+            Sistema de Gestión de Lotería
+        </h1>
+        <p style="color: var(--color-text-muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto;">
+            Registra, consulta y administra los números de lotería de forma segura y organizada.
+        </p>
+    </div>
+
+    <!-- Módulos disponibles -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 900px; margin: 0 auto;">
+
+        <!-- Tarjeta: Registrar Número -->
+        <a href="{% url 'loteria:registrar' %}" class="card" style="text-decoration: none; color: inherit; text-align: left; transition: var(--transition);"
+           onmouseenter="this.style.borderColor='var(--color-primary)'; this.style.transform='translateY(-4px)'"
+           onmouseleave="this.style.borderColor='var(--color-border)'; this.style.transform='translateY(0)'">
+            <div style="font-size: 2rem; margin-bottom: 0.75rem;">📝</div>
+            <h2 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">Registrar Número</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.85rem;">
+                Registra un nuevo número de lotería con su fecha de sorteo.
+            </p>
+        </a>
+
+        <!-- Tarjeta: Gestionar Registros (Editar / Borrar) -->
+        <a href="{% url 'loteria:listado' %}" class="card" style="text-decoration: none; color: inherit; text-align: left; transition: var(--transition);"
+           onmouseenter="this.style.borderColor='var(--color-primary)'; this.style.transform='translateY(-4px)'"
+           onmouseleave="this.style.borderColor='var(--color-border)'; this.style.transform='translateY(0)'">
+            <div style="font-size: 2rem; margin-bottom: 0.75rem;">📋</div>
+            <h2 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">Gestionar Registros</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.85rem;">
+                Consulta, edita o elimina los números de lotería registrados.
+            </p>
+        </a>
+
+        <!-- Tarjeta: Panel de Administración -->
+        <a href="{% url 'admin:index' %}" class="card" style="text-decoration: none; color: inherit; text-align: left; transition: var(--transition);"
+           onmouseenter="this.style.borderColor='var(--color-primary)'; this.style.transform='translateY(-4px)'"
+           onmouseleave="this.style.borderColor='var(--color-border)'; this.style.transform='translateY(0)'">
+            <div style="font-size: 2rem; margin-bottom: 0.75rem;">⚙️</div>
+            <h2 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">Administración</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.85rem;">
+                Accede al panel de administración para gestionar registros y usuarios.
+            </p>
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Número — Sistema de Lotería{% endblock %}
+{% block nav_registrar %}active{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 0 auto;">
+    <div class="card">
+
+        <!-- Encabezado de la tarjeta -->
+        <div class="card-header">
+            <h1>📝 Registrar Número de Lotería</h1>
+            <p>Complete los campos para registrar un nuevo número de sorteo.</p>
+        </div>
+
+        <!-- Errores generales del formulario (no asociados a un campo específico) -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 1.25rem;">
+            {% for error in form.non_field_errors %}
+            <span>{{ error }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Formulario -->
+        <form method="post" action="" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                <p class="form-help">{{ field.help_text }}</p>
+                {% endif %}
+
+                {% if field.errors %}
+                <ul class="errorlist">
+                    {% for error in field.errors %}
+                    <li>⚠ {{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="margin-top: 1.5rem; display: flex; gap: 12px;">
+                <button type="submit" class="btn btn-primary">
+                    💾 Guardar Registro
+                </button>
+                <a href="{% url 'index' %}" class="btn btn-outline">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

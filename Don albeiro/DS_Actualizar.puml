@@ -1,0 +1,101 @@
+@startuml Secuencia_Actualizar_Numero_Loteria
+
+title Diagrama de Secuencia — CU-LOT-002: Actualizar Número de Lotería
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+  BackgroundColor #E6F1FB
+  BorderColor #185FA5
+  FontColor #042C53
+}
+skinparam actor {
+  BackgroundColor #EEEDFE
+  BorderColor #3C3489
+  FontColor #26215C
+}
+
+actor       "Administrador"        as Admin
+participant "UI Edición\nLotería"  as UI
+participant "LoteriaController"    as Ctrl
+participant "ValidacionService"    as ValSvc
+participant "LoteriaRepository"    as Repo
+participant "AuditoriaService"     as Aud
+database    "Base de Datos"        as DB
+
+== Flujo básico: Actualización exitosa ==
+
+Admin  -> UI   : selecciona "Editar" en el listado
+UI     -> Ctrl : GET /loteria/{id}/editar
+Ctrl   -> Repo : buscarPorId(id)
+
+activate Repo
+Repo   -> DB   : SELECT * FROM loteria WHERE id=?
+DB     --> Repo : registro encontrado
+
+alt FA-3: Registro no encontrado
+    Repo --> Ctrl : null / not found
+    deactivate Repo
+    Ctrl -> UI   : mostrarErrorRegistroNoExiste()
+    UI   --> Admin : "El registro no existe" + redirige al listado
+else Registro encontrado
+    Repo --> Ctrl : {id, numero, fecha}
+    deactivate Repo
+    Ctrl -> UI   : renderFormularioEdicion(datosActuales)
+    UI   --> Admin : despliega formulario con datos precargados
+
+    Admin  -> UI   : modifica datos y selecciona "Guardar cambios"
+    UI     -> Ctrl : POST /loteria/{id}/editar {numero, fecha}
+
+    activate Ctrl
+
+    Ctrl   -> ValSvc : validarCamposObligatorios(numero, fecha)
+
+    activate ValSvc
+
+    alt FA-1: Campos obligatorios vacíos
+        ValSvc --> Ctrl : {valido: false, campos: [lista_campos_faltantes]}
+        deactivate ValSvc
+        Ctrl   -> UI   : mostrarErroresValidacion(camposFaltantes)
+        UI     --> Admin : resalta campos requeridos
+    else Campos completos
+        ValSvc --> Ctrl : {valido: true}
+        deactivate ValSvc
+
+        Ctrl   -> Repo : existeDuplicado(numero, fecha, excludeId=id)
+
+        activate Repo
+        Repo   -> DB   : SELECT * FROM loteria WHERE numero=? AND fecha=? AND id!=?
+        DB     --> Repo : resultado consulta
+        Repo   --> Ctrl : duplicadoEncontrado (true/false)
+        deactivate Repo
+
+        alt FA-2: Duplicado detectado
+            Ctrl -> UI   : mostrarMensajeDuplicado()
+            UI   --> Admin : "Ya existe ese número para esa fecha"
+        else Sin duplicado
+            Ctrl -> Aud  : obtenerContextoAuditoria()
+            activate Aud
+            Aud  --> Ctrl : {usuarioActual, fechaHoraActual}
+            deactivate Aud
+
+            Ctrl -> Repo : actualizar(id, numero, fecha, auditoria)
+            activate Repo
+            Repo -> DB   : UPDATE loteria SET numero=?, fecha=?, modificadoPor=?, modificadoEn=? WHERE id=?
+            DB   --> Repo : filas afectadas
+            Repo --> Ctrl : registro actualizado
+            deactivate Repo
+
+            Ctrl -> UI   : redirigir / mostrarConfirmacion()
+            UI   --> Admin : "Número actualizado exitosamente"
+        end
+    end
+
+    deactivate Ctrl
+end
+
+@enduml

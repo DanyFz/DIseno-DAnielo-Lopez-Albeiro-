@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Actualización Exitosa — Sistema de Lotería{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 0 auto;">
+    <div class="card" style="text-align: center; padding: 3rem 2rem;">
+
+        <!-- Ícono de éxito -->
+        <div style="font-size: 4rem; margin-bottom: 1rem; animation: bounceIn 0.5s ease-out;">
+            ✅
+        </div>
+
+        <h1 style="font-size: 1.6rem; font-weight: 700; margin-bottom: 0.75rem;">
+            ¡Actualización Exitosa!
+        </h1>
+
+        <p style="color: var(--color-text-muted); margin-bottom: 2rem;">
+            El número de lotería fue actualizado correctamente en el sistema.
+        </p>
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'loteria:listado' %}" class="btn btn-primary">
+                📋 Volver al Listado
+            </a>
+            <a href="{% url 'loteria:registrar' %}" class="btn btn-outline">
+                📝 Registrar nuevo
+            </a>
+            <a href="{% url 'index' %}" class="btn btn-outline">
+                🏠 Ir al Inicio
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    @keyframes bounceIn {
+        0%   { transform: scale(0.3); opacity: 0; }
+        50%  { transform: scale(1.1); }
+        70%  { transform: scale(0.95); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+</style>
+{% endblock %}

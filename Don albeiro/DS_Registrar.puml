@@ -1,0 +1,92 @@
+@startuml Secuencia_Registrar_Numero_Loteria
+
+title Diagrama de Secuencia — CU-LOT-001: Registrar Número de Lotería
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+  BackgroundColor #E6F1FB
+  BorderColor #185FA5
+  FontColor #042C53
+}
+skinparam actor {
+  BackgroundColor #EEEDFE
+  BorderColor #3C3489
+  FontColor #26215C
+}
+
+actor       "Administrador"        as Admin
+participant "UI Registro\nLotería" as UI
+participant "LoteriaController"    as Ctrl
+participant "ValidacionService"    as ValSvc
+participant "LoteriaRepository"    as Repo
+participant "AuditoriaService"     as Aud
+database    "Base de Datos"        as DB
+
+== Flujo básico: Registro exitoso ==
+
+Admin  -> UI   : accede a "Registrar Número"
+UI     -> Ctrl : GET /loteria/nuevo
+Ctrl   -> UI   : renderFormularioRegistro()
+UI     --> Admin : despliega formulario vacío
+
+Admin  -> UI   : ingresa número y fecha, selecciona "Guardar"
+UI     -> Ctrl : POST /loteria {numero, fecha}
+
+activate Ctrl
+
+Ctrl   -> ValSvc : validarCamposObligatorios(numero, fecha)
+
+activate ValSvc
+
+alt FA-1: Campos obligatorios vacíos
+    ValSvc --> Ctrl : {valido: false, campos: [lista_campos_faltantes]}
+    deactivate ValSvc
+    Ctrl   -> UI   : mostrarErroresValidacion(camposFaltantes)
+    UI     --> Admin : resalta campos requeridos
+else Campos completos
+    ValSvc --> Ctrl : {valido: true}
+    deactivate ValSvc
+
+    Ctrl   -> Repo : existeNumero(numero, fecha)
+
+    activate Repo
+    Repo   -> DB   : SELECT * FROM loteria WHERE numero=? AND fecha=?
+    DB     --> Repo : resultado consulta
+    Repo   --> Ctrl : numeroEncontrado (true/false)
+    deactivate Repo
+
+    alt FA-2: Número duplicado para la misma fecha
+        Ctrl -> UI   : mostrarMensajeDuplicado()
+        UI   --> Admin : "Este número ya está registrado para esa fecha"
+    else Número no existe
+        Ctrl -> Aud  : obtenerContextoAuditoria()
+        activate Aud
+        Aud  --> Ctrl : {usuarioActual, fechaHoraActual}
+        deactivate Aud
+
+        Ctrl -> Repo : guardar(numero, fecha, auditoria)
+        activate Repo
+        Repo -> DB   : INSERT INTO loteria (numero, fecha, creadoPor, creadoEn)
+        DB   --> Repo : id generado
+        Repo --> Ctrl : registro persistido {id, numero, fecha}
+        deactivate Repo
+
+        alt FA-3: Error de almacenamiento
+            Repo --> Ctrl : excepcion de base de datos
+            Ctrl -> UI   : mostrarErrorSistema()
+            UI   --> Admin : "Error al guardar. Intente nuevamente."
+        else Guardado exitoso
+            Ctrl -> UI   : redirigir / mostrarConfirmacion()
+            UI   --> Admin : "Número registrado exitosamente"
+        end
+    end
+end
+
+deactivate Ctrl
+
+@enduml
